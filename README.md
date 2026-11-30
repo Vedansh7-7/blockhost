@@ -84,7 +84,10 @@ See [SECURITY.md](SECURITY.md) to report a vulnerability.
 ## FAQ
 
 <details><summary>Does it work over the internet, not just on LAN?</summary>
-BlockHost doesn't open ports to the internet. For friends outside your home, put everyone on a free private network such as Tailscale and share the Tailscale address.
+BlockHost doesn't open ports to the internet itself, but you can play with friends who aren't on your Wi-Fi:
+
+- **[Tailscale guide](docs/TAILSCALE.md)** — free, invite-only private network; everyone installs Tailscale. Recommended.
+- **[Free VPS + SSH tunnel](docs/INTERNET-HOSTING-SSH.md)** — friends install nothing; you run a relay machine. Works through firewalls that allow outbound SSH.
 </details>
 
 <details><summary>What is "online mode"?</summary>
