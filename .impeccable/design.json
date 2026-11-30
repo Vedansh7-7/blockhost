@@ -1,0 +1,564 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T19:05:18+00:00",
+  "title": "Design System: BlockHost",
+  "extensions": {
+    "colorMeta": {
+      "soil-900": {
+        "role": "neutral",
+        "displayName": "Deep Soil",
+        "canonical": "#1b140e",
+        "tonalRamp": [
+          "#32251a",
+          "#59422e",
+          "#7f5e42",
+          "#a67b56",
+          "#bb987b",
+          "#ceb6a1",
+          "#e2d4c8",
+          "#f6f2ee"
+        ]
+      },
+      "soil-700": {
+        "role": "neutral",
+        "displayName": "Soil",
+        "canonical": "#3b2a1c",
+        "tonalRamp": [
+          "#342519",
+          "#5b412b",
+          "#835d3e",
+          "#aa7951",
+          "#bf9777",
+          "#d1b69f",
+          "#e4d4c6",
+          "#f7f2ee"
+        ]
+      },
+      "soil-500": {
+        "role": "neutral",
+        "displayName": "Topsoil",
+        "canonical": "#6b4a2f",
+        "tonalRamp": [
+          "#352517",
+          "#5e4129",
+          "#865d3b",
+          "#af794d",
+          "#c29774",
+          "#d4b59c",
+          "#e5d3c5",
+          "#f7f2ed"
+        ]
+      },
+      "grass-700": {
+        "role": "secondary",
+        "displayName": "Dark Grass",
+        "canonical": "#2f5a1d",
+        "tonalRamp": [
+          "#1e3a13",
+          "#356621",
+          "#4c922f",
+          "#63be3d",
+          "#86ce67",
+          "#a9dc94",
+          "#ccebc0",
+          "#f0f9ec"
+        ]
+      },
+      "grass-500": {
+        "role": "secondary",
+        "displayName": "Grass",
+        "canonical": "#4f8a2b",
+        "tonalRamp": [
+          "#213a12",
+          "#3b6720",
+          "#54932e",
+          "#6ec03c",
+          "#8ecf66",
+          "#afdd93",
+          "#d0ebbf",
+          "#f1f9ec"
+        ]
+      },
+      "grass-300": {
+        "role": "secondary",
+        "displayName": "Sunlit Grass",
+        "canonical": "#86c24c",
+        "tonalRamp": [
+          "#263913",
+          "#436522",
+          "#609031",
+          "#7dbb40",
+          "#9acc6a",
+          "#b7db95",
+          "#d5eac1",
+          "#f2f9ec"
+        ]
+      },
+      "stone-800": {
+        "role": "neutral",
+        "displayName": "Shadow Stone",
+        "canonical": "#2e2e30",
+        "tonalRamp": [
+          "#252527",
+          "#424245",
+          "#5e5e63",
+          "#7b7b80",
+          "#99999d",
+          "#b6b6b9",
+          "#d4d4d6",
+          "#f2f2f3"
+        ]
+      },
+      "stone-600": {
+        "role": "neutral",
+        "displayName": "Stone",
+        "canonical": "#565659",
+        "tonalRamp": [
+          "#262627",
+          "#424245",
+          "#5f5f62",
+          "#7c7c80",
+          "#99999d",
+          "#b7b7b9",
+          "#d4d4d6",
+          "#f2f2f2"
+        ]
+      },
+      "stone-500": {
+        "role": "neutral",
+        "displayName": "Light Stone",
+        "canonical": "#6e6e72",
+        "tonalRamp": [
+          "#262627",
+          "#424245",
+          "#5f5f62",
+          "#7b7b80",
+          "#99999d",
+          "#b7b7b9",
+          "#d4d4d6",
+          "#f2f2f2"
+        ]
+      },
+      "stone-300": {
+        "role": "neutral",
+        "displayName": "Lit Stone Edge",
+        "canonical": "#a3a3a8",
+        "tonalRamp": [
+          "#252527",
+          "#424245",
+          "#5e5e63",
+          "#7a7a81",
+          "#98989e",
+          "#b6b6ba",
+          "#d4d4d6",
+          "#f2f2f3"
+        ]
+      },
+      "ember-600": {
+        "role": "tertiary",
+        "displayName": "Ember",
+        "canonical": "#8c2a1e",
+        "tonalRamp": [
+          "#3f130e",
+          "#6f2118",
+          "#9f3022",
+          "#cf3e2c",
+          "#dc685a",
+          "#e6948a",
+          "#f0c0ba",
+          "#fbecea"
+        ]
+      },
+      "ember-400": {
+        "role": "tertiary",
+        "displayName": "Hot Ember",
+        "canonical": "#d4553c",
+        "tonalRamp": [
+          "#3f160e",
+          "#6e2718",
+          "#9e3723",
+          "#ce482d",
+          "#db705b",
+          "#e59a8b",
+          "#f0c3ba",
+          "#faedea"
+        ]
+      },
+      "gold-400": {
+        "role": "primary",
+        "displayName": "Lantern Gold",
+        "canonical": "#e6b53a",
+        "tonalRamp": [
+          "#443309",
+          "#785a0f",
+          "#ab8116",
+          "#dfa81c",
+          "#e8bc4d",
+          "#efd081",
+          "#f6e3b5",
+          "#fcf6e8"
+        ]
+      },
+      "gold-face": {
+        "role": "primary",
+        "displayName": "Gold Face",
+        "canonical": "#75520e",
+        "tonalRamp": [
+          "#443008",
+          "#78540e",
+          "#ac7915",
+          "#e09d1b",
+          "#eab44c",
+          "#f0ca80",
+          "#f6e0b4",
+          "#fcf5e8"
+        ]
+      },
+      "gold-shade": {
+        "role": "primary",
+        "displayName": "Gold Shade",
+        "canonical": "#3f2c06",
+        "tonalRamp": [
+          "#463107",
+          "#7b560c",
+          "#b07b11",
+          "#e6a016",
+          "#eeb648",
+          "#f3cc7d",
+          "#f8e1b3",
+          "#fdf6e8"
+        ]
+      },
+      "gold-light": {
+        "role": "primary",
+        "displayName": "Gold Light",
+        "canonical": "#fff1b8",
+        "tonalRamp": [
+          "#4c3d00",
+          "#876c00",
+          "#c19b00",
+          "#fbca00",
+          "#ffd737",
+          "#ffe371",
+          "#ffeeab",
+          "#fffae6"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#f2ead8",
+        "tonalRamp": [
+          "#392e13",
+          "#655022",
+          "#917330",
+          "#bd963f",
+          "#cdae69",
+          "#dbc694",
+          "#eaddc0",
+          "#f9f5ec"
+        ]
+      },
+      "ink-dim": {
+        "role": "neutral",
+        "displayName": "Dim Ink",
+        "canonical": "#b8ad97",
+        "tonalRamp": [
+          "#2d291f",
+          "#504837",
+          "#73674e",
+          "#958666",
+          "#aea188",
+          "#c5bcab",
+          "#ddd8cd",
+          "#f5f3f0"
+        ]
+      },
+      "console": {
+        "role": "neutral",
+        "displayName": "Console",
+        "canonical": "#0f0b08",
+        "tonalRamp": [
+          "#32251b",
+          "#58402f",
+          "#7e5c43",
+          "#a47857",
+          "#b9967c",
+          "#ceb5a2",
+          "#e2d3c8",
+          "#f6f2ee"
+        ]
+      },
+      "block-edge": {
+        "role": "neutral",
+        "displayName": "Block Edge",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7e7e7e",
+          "#9b9b9b",
+          "#b8b8b8",
+          "#d5d5d5",
+          "#f2f2f2"
+        ]
+      },
+      "night-sky": {
+        "role": "neutral",
+        "displayName": "Night Sky",
+        "canonical": "#17122a",
+        "tonalRamp": [
+          "#1d1736",
+          "#34285e",
+          "#4a3a87",
+          "#604bb0",
+          "#8373c3",
+          "#a79cd4",
+          "#cbc4e6",
+          "#efedf7"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "BLOCKHOST wordmark in the grass top bar, 3px black text shadow."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Walkthrough step titles, ink, balanced wrap."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Gold slab headings and the host state line."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All reading text; console at 19px."
+      },
+      "body-large": {
+        "displayName": "Body Large",
+        "purpose": "Walkthrough instructions for first-time readers."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "The join address, grass green, click to copy."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons and tabs, 2px black text shadow; never below 11px."
+      }
+    },
+    "shadows": [
+      {
+        "name": "raised-bevel",
+        "value": "inset 4px 4px 0 var(--hi), inset -4px -4px 0 var(--lo)",
+        "purpose": "Slabs, buttons, icon buttons; hi/lo from the face's material ramp."
+      },
+      {
+        "name": "pressed-bevel",
+        "value": "inset 4px 4px 0 var(--lo), inset -4px -4px 0 var(--hi)",
+        "purpose": "Button active state, with a 1-2px content nudge."
+      },
+      {
+        "name": "well",
+        "value": "inset 2px 2px 0 #000",
+        "purpose": "Input fields."
+      },
+      {
+        "name": "pixel-text",
+        "value": "text-shadow: 2px 2px 0 #000 (3px on display and headline)",
+        "purpose": "Pixel-face labels; the world's native game-text treatment."
+      },
+      {
+        "name": "alive-glow",
+        "value": "0 0 18px #86c24c",
+        "purpose": "Hosting lamp only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "lamp-blink",
+        "value": "1s steps(2) infinite (error .7s)",
+        "purpose": "Busy and error lamps."
+      },
+      {
+        "name": "progress-fill",
+        "value": "width .2s steps(8)",
+        "purpose": "Progress bars."
+      },
+      {
+        "name": "pointer-tap",
+        "value": "1.2s steps(3) infinite, translate(-4px, -4px)",
+        "purpose": "Pixel pointer tapping the target in a screen recreation."
+      },
+      {
+        "name": "chunk-dissolve",
+        "value": "24px cells, 16 frames, cubic ease-out",
+        "purpose": "Walkthrough panel loads in like a chunk on step change."
+      },
+      {
+        "name": "camera-follow",
+        "value": "exponential follow, rate 3.5 per second",
+        "purpose": "Quest Map camera tracks the walking player."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Blinks, tap, dissolve, walk, smoke, twinkle and fire stop; state changes jump to their end state."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "walkthrough-stack",
+        "value": "max-width: 760px"
+      },
+      {
+        "name": "hosting-stack",
+        "value": "max-width: 860px"
+      },
+      {
+        "name": "walkthrough-short",
+        "value": "max-height: 640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Stone Button",
+      "kind": "button",
+      "refersTo": "button-stone",
+      "description": "Default bevelled stone block button for ordinary actions.",
+      "html": "<button class=\"ds-btn-stone\">SAVE NOW</button>",
+      "css": ".ds-btn-stone { --face: #6e6e72; --hi: #a3a3a8; --lo: #2e2e30; font-family: 'Press Start 2P', 'Pixel', monospace; font-size: 11px; color: var(--ink, #f2ead8); background: var(--face); border: 4px solid #000; box-shadow: inset 4px 4px 0 var(--hi), inset -4px -4px 0 var(--lo); padding: 12px 14px 11px; text-shadow: 2px 2px 0 #000; cursor: pointer; border-radius: 0; } .ds-btn-stone:hover { filter: brightness(1.12); } .ds-btn-stone:active { box-shadow: inset 4px 4px 0 var(--lo), inset -4px -4px 0 var(--hi); transform: translateY(2px); } .ds-btn-stone:focus-visible { outline: 4px solid #e6b53a; outline-offset: 2px; }"
+    },
+    {
+      "name": "Go Button",
+      "kind": "button",
+      "refersTo": "button-go",
+      "description": "Grass block for moving forward (walkthrough Next); the grass-700 face keeps ink legible.",
+      "html": "<button class=\"ds-btn-go\">Next<svg viewBox=\"0 0 8 8\" width=\"16\" height=\"16\" shape-rendering=\"crispEdges\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M4 0h1v1H4zM4 1h2v1H4zM0 2h7v1H0zM0 3h8v1H0zM0 4h7v1H0zM4 5h2v1H4zM4 6h1v1H4z\"/></svg></button>",
+      "css": ".ds-btn-go { --face: #2f5a1d; --hi: #4f8a2b; --lo: #1b3610; font-family: 'Press Start 2P', 'Pixel', monospace; font-size: 11px; color: var(--ink, #f2ead8); background: var(--face); border: 4px solid #000; box-shadow: inset 4px 4px 0 var(--hi), inset -4px -4px 0 var(--lo); padding: 12px 14px 11px; text-shadow: 2px 2px 0 #000; cursor: pointer; border-radius: 0; min-height: 48px; padding: 0 18px; font-size: 12px; display: inline-flex; align-items: center; gap: 10px; } .ds-btn-go:hover { filter: brightness(1.12); } .ds-btn-go:active { box-shadow: inset 4px 4px 0 var(--lo), inset -4px -4px 0 var(--hi); transform: translateY(2px); } .ds-btn-go:focus-visible { outline: 4px solid #e6b53a; outline-offset: 2px; }"
+    },
+    {
+      "name": "Gold Button",
+      "kind": "button",
+      "refersTo": "button-gold",
+      "description": "The one action a step asks for.",
+      "html": "<button class=\"ds-btn-gold\">Open the gate</button>",
+      "css": ".ds-btn-gold { --face: #75520e; --hi: #e6b53a; --lo: #3f2c06; font-family: 'Press Start 2P', 'Pixel', monospace; font-size: 11px; color: var(--ink, #f2ead8); background: var(--face); border: 4px solid #000; box-shadow: inset 4px 4px 0 var(--hi), inset -4px -4px 0 var(--lo); padding: 12px 14px 11px; text-shadow: 2px 2px 0 #000; cursor: pointer; border-radius: 0; } .ds-btn-gold:hover { filter: brightness(1.12); } .ds-btn-gold:active { box-shadow: inset 4px 4px 0 var(--lo), inset -4px -4px 0 var(--hi); transform: translateY(2px); } .ds-btn-gold:focus-visible { outline: 4px solid #e6b53a; outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Ember block for stopping the server.",
+      "html": "<button class=\"ds-btn-danger\">STOP &amp; SAVE</button>",
+      "css": ".ds-btn-danger { --face: #8c2a1e; --hi: #d4553c; --lo: #4a120b; font-family: 'Press Start 2P', 'Pixel', monospace; font-size: 11px; color: var(--ink, #f2ead8); background: var(--face); border: 4px solid #000; box-shadow: inset 4px 4px 0 var(--hi), inset -4px -4px 0 var(--lo); padding: 12px 14px 11px; text-shadow: 2px 2px 0 #000; cursor: pointer; border-radius: 0; font-size: 13px; padding: 16px 18px 15px; } .ds-btn-danger:hover { filter: brightness(1.12); } .ds-btn-danger:active { box-shadow: inset 4px 4px 0 var(--lo), inset -4px -4px 0 var(--hi); transform: translateY(2px); } .ds-btn-danger:focus-visible { outline: 4px solid #e6b53a; outline-offset: 2px; }"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Stone tabs on a stone rule; the active tab becomes a gold face.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab ds-on\">LAN</button><button class=\"ds-tab\">INTERNET</button></div>",
+      "css": ".ds-tabs { display: flex; gap: 8px; border-bottom: 4px solid #2e2e30; } .ds-tab { font-family: 'Press Start 2P', 'Pixel', monospace; font-size: 11px; color: #b8ad97; background: #2e2e30; border: 4px solid #000; border-bottom: 0; padding: 12px 14px 10px; min-height: 44px; text-shadow: 2px 2px 0 #000; cursor: pointer; } .ds-tab:hover { filter: brightness(1.12); } .ds-tab.ds-on { color: #1b140e; background: #e6b53a; text-shadow: none; } .ds-tab:focus-visible { outline: 4px solid #e6b53a; outline-offset: 2px; }"
+    },
+    {
+      "name": "Console Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Recessed console well for typing; the border turns gold on focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"server command, e.g. time set day\">",
+      "css": ".ds-input { display: block; width: 100%; font: 22px 'VT323', 'Term', monospace; color: #f2ead8; background: #0f0b08; border: 4px solid #000; box-shadow: inset 2px 2px 0 #000; padding: 6px 8px; outline: none; border-radius: 0; } .ds-input::placeholder { color: #b8ad97; } .ds-input:focus { border-color: #e6b53a; }"
+    },
+    {
+      "name": "Stone Slab with Join Box",
+      "kind": "card",
+      "refersTo": "slab",
+      "description": "The standard panel: a stone slab holding a console well with the join address.",
+      "html": "<div class=\"ds-slab\"><h2 class=\"ds-slab-h\">Join address</h2><div class=\"ds-well\"><button class=\"ds-ip\">192.168.1.23</button><span>Multiplayer &gt; Add Server.</span></div></div>",
+      "css": ".ds-slab { background: #565659; border: 4px solid #000; box-shadow: inset 4px 4px 0 #a3a3a8, inset -4px -4px 0 #2e2e30; padding: 20px; color: #f2ead8; font: 20px/1.15 'VT323', 'Term', monospace; } .ds-slab-h { font-family: 'Press Start 2P', 'Pixel', monospace; font-size: 14px; margin: 0 0 16px; color: #e6b53a; text-shadow: 2px 2px 0 #000; } .ds-well { background: #0f0b08; border: 4px solid #000; padding: 12px; } .ds-ip { display: block; font: 34px 'VT323', 'Term', monospace; color: #86c24c; background: none; border: 0; padding: 0; cursor: pointer; } .ds-ip:hover { text-decoration: underline; } .ds-ip:focus-visible { outline: 4px solid #e6b53a; outline-offset: 2px; }"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "Live setup status in a console well with a pixel icon; grass when satisfied.",
+      "html": "<span class=\"ds-chip ds-ok\"><svg viewBox=\"0 0 8 8\" width=\"16\" height=\"16\" shape-rendering=\"crispEdges\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M7 1h1v1H7zM6 2h2v1H6zM0 3h1v1H0zM5 3h2v1H5zM0 4h2v1H0zM4 4h2v1H4zM1 5h4v1H1zM2 6h2v1H2z\"/></svg>Tailscale found</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; font: 22px 'VT323', 'Term', monospace; background: #0f0b08; border: 4px solid #000; color: #c9bfa9; } .ds-chip.ds-ok { color: #86c24c; }"
+    },
+    {
+      "name": "Status Lamp",
+      "kind": "custom",
+      "description": "Bevelled square lamp: hosting (glow), busy and error (stepped blink).",
+      "html": "<div class=\"ds-lamps\"><i class=\"ds-lamp ds-green\"></i><i class=\"ds-lamp ds-gold\"></i><i class=\"ds-lamp ds-red\"></i></div>",
+      "css": ".ds-lamps { display: flex; gap: 14px; } .ds-lamp { width: 36px; height: 36px; border: 4px solid #000; box-shadow: inset 4px 4px 0 rgba(255,255,255,.35), inset -4px -4px 0 rgba(0,0,0,.35); } .ds-green { background: #86c24c; box-shadow: 0 0 18px #86c24c, inset 4px 4px 0 rgba(255,255,255,.4); } .ds-gold { background: #e6b53a; animation: ds-blink 1s steps(2) infinite; } .ds-red { background: #d4553c; animation: ds-blink .7s steps(2) infinite; } @keyframes ds-blink { 50% { filter: brightness(.55); } } @media (prefers-reduced-motion: reduce) { .ds-gold, .ds-red { animation: none; } }"
+    },
+    {
+      "name": "Progress Dots",
+      "kind": "custom",
+      "description": "Seven walkthrough stops: pending stone, done grass, current gold.",
+      "html": "<div class=\"ds-dots\"><i class=\"ds-done\"></i><i class=\"ds-done\"></i><i class=\"ds-done\"></i><i class=\"ds-on\"></i><i></i><i></i><i></i></div>",
+      "css": ".ds-dots { display: flex; gap: 6px; } .ds-dots i { width: 14px; height: 14px; border: 3px solid #000; background: #6e6e72; } .ds-dots i.ds-done { background: #4f8a2b; } .ds-dots i.ds-on { background: #e6b53a; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Block World Workbench",
+    "overview": "BlockHost is a small pixel world you operate a server from. Every surface is a material from that world: the window floor is procedural dirt, the top bar is a strip of grass laid over dirt, panels are bevelled stone slabs, readouts sit in dark console wells, and gold marks whatever is active or worth reading. Nothing is a flat corporate card; every block has a hard black edge and a lit top-left bevel.\n\nThe world is drawn, not borrowed. Dirt and stone textures are generated per launch from seeded noise in code, the logo cube is painted on a canvas, icons are authored on an 8-pixel grid, and the setup walkthrough's night terrain, house, camp, waypoint blocks and player are drawn pixel by pixel on a canvas scaled with nearest-neighbour rendering. Sound is synthesised (a wooden click, a block thunk, a footstep, a five-note chime); nothing is sampled. Density is moderate: big chunky controls, a 20 px terminal body face, and generous slab padding so a teen on a laptop reads it at a glance.\n\nMotion is stepped, like a game: lamps blink in two steps, progress bars fill in eight steps, the pointer taps in three steps, step changes dissolve in 24 px chunks. Every animation has a still state under reduced motion.",
+    "keyCharacteristics": [
+      "Procedural dirt and stone textures as backgrounds (96 px tiles), never flat fills on structural surfaces.",
+      "4 px hard black edges on every block; square corners everywhere in the world.",
+      "Inset bevels (light top-left, dark bottom-right) for raised material; the bevel inverts on press.",
+      "Two bundled faces only: Press Start 2P for headings and controls, VT323 for reading.",
+      "Gold means \"active / look here\"; grass green means \"done / go / healthy\"; ember means \"danger / error\".",
+      "All art and sound original; the world evokes a block game without using any of its assets."
+    ],
+    "rules": [
+      {
+        "name": "The Gold Means Here Rule",
+        "body": "Gold marks exactly one thing per region: the active tab, the focused control, the current waypoint, the thing to click. If two things in one panel are gold, one of them is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Material, Not Fill Rule",
+        "body": "Structural surfaces (window floor, top bar, slabs, walkthrough panel) carry the procedural dirt or stone texture at 96 px. Flat colour is for wells (console), faces (buttons) and tiny marks.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Faces Rule",
+        "body": "Pixel for things you press or scan; Term for things you read. No third face anywhere in the world. The only exception is inside a screen recreation (see Components).",
+        "section": "typography"
+      },
+      {
+        "name": "The Eleven Pixel Floor",
+        "body": "No functional text below 11 px. Pixel-face labels sit at 11 px or larger.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bevel Not Blur Rule",
+        "body": "Height is shown with inset bevels and black edges. Blurred drop shadows exist only inside screen recreations, where they imitate the real OS.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do draw every sprite, icon, texture and sound in code or author it from scratch; keep all art and sound original and publishable under the repo's MIT licence.",
+      "Do give the player sprite its own palette (gold hair, red jacket, grey trousers) and keep it distinct from the block game's default character.",
+      "Do build new panels as textured stone slabs with 4 px black edges and inset bevels, and put readouts in console wells.",
+      "Do use gold for the single active or target element, grass for done/go, ember for danger.",
+      "Do keep Press Start 2P for headings and controls and VT323 for reading text, both from the bundled font files.",
+      "Do use stepped animation (steps() timing, chunk dissolves, frame-counted canvas motion) and provide a still state under prefers-reduced-motion.",
+      "Do show the real thing: a recreation of the exact screen with a gold outline and pixel pointer on the thing to click.",
+      "Do keep controls at 44 px or taller and focus outlines at 4 px gold."
+    ],
+    "donts": [
+      "Don't use Mojang assets of any kind: no logos, block textures, mobs, item art, UI sprites or sound files, and no Tailscale logo. Product names in plain text only.",
+      "Don't sample sounds; synthesise them.",
+      "Don't round corners or use blurred drop shadows anywhere in the world; those belong only inside a screen recreation.",
+      "Don't load fonts or images from a CDN; the app must work offline from its bundle.",
+      "Don't put a third typeface in the world outside screen recreations.",
+      "Don't set functional text below 11 px or put ink-dim on stone faces (3.3:1); dim text belongs on console or soil."
+    ]
+  }
+}

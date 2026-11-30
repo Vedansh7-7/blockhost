@@ -203,6 +203,28 @@ def add_firewall_rule(port):
     return ctypes.windll.shell32.ShellExecuteW(None, "runas", "netsh", args, None, 0) > 32
 
 
+TAILSCALE_RANGE = "100.64.0.0/10"
+
+
+def tailscale_rule_exists(port):
+    """Windows: is the game port open to Tailscale peers? macOS asks by itself, so always True."""
+    if not IS_WIN:
+        return True
+    p = subprocess.run(["netsh", "advfirewall", "firewall", "show", "rule", "name=BlockHost Tailscale"],
+                       capture_output=True, text=True, creationflags=NO_WINDOW)
+    return p.returncode == 0 and str(port) in p.stdout
+
+
+def add_tailscale_rule(port):
+    """Windows: one UAC prompt. Opens the port to the Tailscale range only, on every network
+    profile (Tailscale's adapter is often 'Public'), so nobody outside the tailnet gets in."""
+    if not IS_WIN:
+        return True
+    args = (f'advfirewall firewall add rule name="BlockHost Tailscale" dir=in action=allow '
+            f'protocol=TCP localport={port} remoteip={TAILSCALE_RANGE} profile=any')
+    return ctypes.windll.shell32.ShellExecuteW(None, "runas", "netsh", args, None, 0) > 32
+
+
 # ======================= server dies with the launcher =======================
 
 def tie_child_to_parent(proc):

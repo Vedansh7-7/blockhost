@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>BlockHost</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="walkthrough.css">
 </head>
 <body>
 <header class="topbar">
@@ -12,7 +13,7 @@
   <span id="groupName" class="group-tag"></span>
   <div class="spacer"></div>
   <button class="btn btn-icon" id="btnWorld" title="World settings" hidden>WORLD</button>
-  <button class="btn btn-icon" id="btnSettings" title="Settings" hidden>OPTIONS</button>
+  <button class="btn btn-icon" id="btnSettings" title="Settings" hidden>SETTINGS</button>
   <button class="btn btn-icon" id="btnQuit" title="Quit safely">QUIT</button>
 </header>
 
@@ -90,6 +91,7 @@
 
     <div class="actions">
       <button class="btn btn-green big" id="btnStart">START HOSTING</button>
+      <button class="btn btn-gold big" id="btnInternet" hidden>HOST ON INTERNET</button>
       <button class="btn btn-red big" id="btnStop" hidden>STOP &amp; SAVE</button>
       <button class="btn" id="btnSave" hidden>SAVE NOW</button>
       <button class="btn btn-red" id="btnRetry" hidden>RETRY SAVE</button>
@@ -117,6 +119,11 @@
 <div class="modal-back" id="settingsModal" hidden>
   <div class="slab modal" role="dialog" aria-modal="true">
     <h2>SETTINGS</h2>
+    <div class="tabs" role="tablist" aria-label="Settings sections">
+      <button class="tab on" role="tab" id="tabGeneral" aria-selected="true" aria-controls="paneGeneral" type="button">GENERAL</button>
+      <button class="tab" role="tab" id="tabNet" aria-selected="false" aria-controls="paneNet" tabindex="-1" type="button">INTERNET HOSTING</button>
+    </div>
+    <div id="paneGeneral" role="tabpanel" aria-labelledby="tabGeneral">
     <label>Server memory (GB) <input id="sRam" type="number" min="1" max="16"></label>
     <label>Auto-save to Drive every (minutes) <input id="sAuto" type="number" min="5" max="120"></label>
     <div class="row"><button class="btn btn-green" id="sSave">SAVE SETTINGS</button></div>
@@ -127,12 +134,22 @@
       <button class="btn" id="sRestore">RESTORE PREVIOUS SAVE</button>
       <button class="btn" id="sFolder">OPEN LOCAL FOLDER</button>
     </div>
-    <hr>
-    <p class="hint">Play over the internet: install Tailscale, then share this machine with friends.</p>
-    <div class="row">
-      <button class="btn" id="sTailscale">SHARE VIA TAILSCALE</button>
-      <button class="btn" id="sCheckUpdate">CHECK FOR UPDATES</button>
+    <div class="row"><button class="btn" id="sCheckUpdate">CHECK FOR UPDATES</button></div>
     </div>
+    <div id="paneNet" role="tabpanel" aria-labelledby="tabNet" hidden>
+      <p class="hint">Friends who aren't on your Wi-Fi can join through Tailscale.</p>
+      <dl class="facts net-facts">
+        <dt>TAILSCALE</dt><dd id="nInstalled">checking...</dd>
+        <dt>SIGNED IN</dt><dd id="nSigned">-</dd>
+        <dt>ADDRESS</dt><dd id="nIp">-</dd>
+        <dt>FIREWALL</dt><dd id="nGate">-</dd>
+      </dl>
+      <div class="row">
+        <button class="btn btn-green" id="sWalk">SHOW WALKTHROUGH</button>
+        <button class="btn" id="sTailscale">OPEN TAILSCALE ADMIN</button>
+      </div>
+    </div>
+    <hr>
     <div class="row">
       <button class="btn btn-red" id="sLeave">LEAVE GROUP ON THIS LAPTOP</button>
       <button class="btn" id="sClose">CLOSE</button>
@@ -193,6 +210,7 @@
   </div>
 </div>
 
+<script src="walkthrough.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

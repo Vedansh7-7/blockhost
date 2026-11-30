@@ -74,7 +74,7 @@ class Session:
         return {
             "state": st, "mine": mine, "host": data.get("host"), "ip": data.get("ip", []),
             "port": data.get("port", 25565), "players": data.get("players", []),
-            "ts_ip": data.get("ts_ip", []),
+            "ts_ip": data.get("ts_ip", []), "mode": data.get("mode", "lan"),
             "gen": data.get("gen", 0), "heartbeat_age": int(age), "mc_version": data.get("mc_version"),
             "world": cur and {"gen": cur.get("gen"), "saved_by": cur.get("saved_by"),
                               "age": int(now - cur.get("saved_at", now)), "size": cur.get("size")},
@@ -266,7 +266,7 @@ class Session:
                     pass
 
     # ---------------- start ----------------
-    def start(self, settings, takeover=False, use_drive=False):
+    def start(self, settings, takeover=False, use_drive=False, mode="lan"):
         if not settings.get("eula"):
             self.emit("need_eula", {})
             return
@@ -290,6 +290,7 @@ class Session:
                 mcserver.add_firewall_rule(port)
 
             prev, marker = self._claim(takeover)
+            self.model["mode"] = "internet" if mode == "internet" else "lan"
             cur = (prev.get("world") or {}).get("current")
             local_newer = bool(marker and marker.get("dirty") and
                                (not cur or marker.get("gen", -1) >= cur.get("gen", -1)))

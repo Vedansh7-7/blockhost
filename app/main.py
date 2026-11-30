@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import threading
+import time
 import webbrowser
 
 import webview
@@ -52,7 +53,31 @@ class Api:
     # ---------- boot / setup ----------
     def boot(self):
         return {"has_group": bool(self._group), "group_name": (self._group or {}).get("group_name"),
-                "settings": config.load_settings(), "version": VERSION}
+                "settings": config.load_settings(), "version": VERSION,
+                "platform": "mac" if system.IS_MAC else "windows"}
+
+    # ---------- internet hosting (Tailscale) ----------
+    def tailscale_check(self):
+        return mcserver.tailscale_status(mcserver.server_port())
+
+    def open_tailscale_gate(self):
+        """Ask Windows (one UAC prompt) to admit Tailscale peers, then wait for the rule to appear."""
+        port = mcserver.server_port()
+        if system.tailscale_rule_exists(port):
+            return True
+        if not system.add_tailscale_rule(port):
+            return False
+        for _ in range(60):                       # the user may take a while to click Yes
+            time.sleep(0.5)
+            if system.tailscale_rule_exists(port):
+                return True
+        return False
+
+    def walkthrough_done(self):
+        s = config.load_settings()
+        s["walkthrough_seen"] = True
+        config.save_settings(s)
+        return True
 
     def check_update(self):
         """Background: tell the UI if a newer release exists. Never blocks anything."""
@@ -146,8 +171,9 @@ class Api:
         except Exception as e:
             return {"error": str(e), "phase": self._session.phase if self._session else "idle"}
 
-    def start(self, takeover=False, use_drive=False):
-        self._bg(self._session.start, config.load_settings(), bool(takeover), bool(use_drive))
+    def start(self, takeover=False, use_drive=False, mode="lan"):
+        self._bg(self._session.start, config.load_settings(), bool(takeover), bool(use_drive),
+                 "internet" if mode == "internet" else "lan")
 
     def stop(self):
         self._bg(self._session.stop)

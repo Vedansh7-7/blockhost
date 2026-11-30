@@ -264,6 +264,28 @@ addons.apply({"talking_villagers": False})
 check("villager datapack removed when disabled", not os.path.isdir(dp))
 shutil.rmtree(world_dir, ignore_errors=True)
 
+# ======================= Tailscale status (internet hosting) =======================
+_sub_run, _ts_exe = mcserver.subprocess.run, mcserver.tailscale_exe
+
+
+class _Out:
+    def __init__(self, out): self.stdout, self.returncode = out, 0
+
+
+mcserver.tailscale_exe = lambda: None
+st_none = mcserver.tailscale_status()
+check("tailscale: not installed reported", st_none["installed"] is False and st_none["ip"] is None)
+mcserver.tailscale_exe = lambda: "tailscale"
+mcserver.subprocess.run = lambda *a, **k: _Out(json.dumps({"BackendState": "Running", "Self": {
+    "HostName": "GAMING-PC", "DNSName": "gaming-pc.tail1234.ts.net.", "TailscaleIPs": ["100.101.102.103", "fd7a::1"]}}))
+st_on = mcserver.tailscale_status()
+check("tailscale: signed in, admin-console name, IPv4 100.x",
+      st_on["loggedIn"] and st_on["host"] == "gaming-pc" and st_on["ip"] == "100.101.102.103")
+mcserver.subprocess.run = lambda *a, **k: _Out(json.dumps({"BackendState": "NeedsLogin", "Self": {"TailscaleIPs": []}}))
+check("tailscale: needs login -> not signed in, no address", not mcserver.tailscale_status()["loggedIn"])
+mcserver.subprocess.run, mcserver.tailscale_exe = _sub_run, _ts_exe
+check("walkthrough_seen defaults to False", config.load_settings()["walkthrough_seen"] is False)
+
 # ======================= updater =======================
 from core import updater  # noqa: E402
 check("version compare handles multi-digit", updater._tuple("0.10.0") > updater._tuple("0.9.9"))

@@ -15,7 +15,7 @@ SETTINGS = os.path.join(HOME, "settings.json")
 SESSION = os.path.join(HOME, "session.json")   # crash-recovery marker
 LOG_FILE = os.path.join(HOME, "launcher.log")
 
-DEFAULT_SETTINGS = {"ram_gb": 3, "autosave_min": 20, "eula": False}
+DEFAULT_SETTINGS = {"ram_gb": 3, "autosave_min": 20, "eula": False, "walkthrough_seen": False}
 
 # Files that make up "the world" in an archive (everything else is re-creatable).
 WORLD_ITEMS = ["world", "server.properties", "ops.json", "whitelist.json",

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0 (2026-12-01)
+- **HOST ON INTERNET**: a second way to host, through Tailscale, next to START HOSTING (same Wi-Fi).
+  Friends see the Tailscale address first while you host this way.
+- **Setup walkthrough**: the first time you host on the internet, a full-window, seven-stop quest map
+  walks you from your house to your friends' camp. Each stop shows a picture of the real screen with a
+  pointer on what to click, uses your real computer name and address, and checks live whether you've
+  installed Tailscale, signed in and opened the firewall. Original pixel art and synthesised sound
+  only. Next / Back / Skip, arrow keys and Esc, and it respects reduced motion.
+- **SETTINGS** (was OPTIONS) now has tabs. *Internet hosting* shows Tailscale status and has
+  Show walkthrough and Open Tailscale admin.
+- BlockHost can open a firewall rule that admits **Tailscale peers only** (one admin prompt).
+
 ## 0.5.0 (2026-11-30)
 - **Tailscale address shown in-app**: the JOIN ADDRESS box now lists both the LAN (`192.168.x`)
   and the Internet (Tailscale `100.x`) address of the host, so remote friends get the right one

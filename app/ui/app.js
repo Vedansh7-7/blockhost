@@ -101,6 +101,10 @@ function render(s) {
     s.state === "running" ? ago(s.heartbeat_age) : "-";
 
   show("btnStart", phase === "idle");
+  show("btnInternet", phase === "idle" && !s.resume && s.state !== "stale" && !someoneElse && !s.error);
+  // when the host is on the internet, friends see the Tailscale address first
+  if (s.mode === "internet") $("joinBox").insertBefore($("tsWrap"), $("lanWrap"));
+  else $("joinBox").insertBefore($("lanWrap"), $("tsWrap"));
   $("btnStart").disabled = someoneElse || !!s.error;
   $("btnStart").textContent = s.resume ? "RESUME" : s.state === "stale" ? "TAKE OVER" : someoneElse ? "JOIN THEM INSTEAD" : "START HOSTING";
   show("btnStop", phase === "running");
@@ -204,11 +208,41 @@ $("btnStart").onclick = () => {
   if (lastStatus && lastStatus.resume) {
     const go = (useDrive) => { phase = "starting"; render(); api().start(false, useDrive); };
     return modal("UNFINISHED SESSION", `<p>The last session on this laptop didn't finish saving. <b>RESUME</b> continues from the world on this laptop, which is the newest.</p>
-      <p class="hint">USE DRIVE COPY loads the last save from Drive instead. The unsaved world is kept in the <code>recovered</code> folder (OPTIONS &gt; OPEN LOCAL FOLDER).</p>`,
+      <p class="hint">USE DRIVE COPY loads the last save from Drive instead. The unsaved world is kept in the <code>recovered</code> folder (SETTINGS &gt; OPEN LOCAL FOLDER).</p>`,
       [{ text: "CANCEL" }, { text: "USE DRIVE COPY", do: () => go(true) }, { text: "RESUME", cls: "btn-green", do: () => go(false) }]);
   }
   if (lastStatus && lastStatus.state === "stale") return hostBusy({ host: lastStatus.host, stale: true, age: lastStatus.heartbeat_age });
   phase = "starting"; render(); api().start(false);
+};
+/* ---------------- internet hosting (Tailscale) ---------------- */
+let platform = "windows", walkthroughSeen = false;
+function hostInternet() { phase = "starting"; render(); api().start(false, false, "internet"); }
+function openWalkthrough(thenHost) {
+  Walkthrough.open({
+    platform,
+    check: () => api().tailscale_check(),
+    openDownload: () => api().open_url("https://tailscale.com/download"),
+    openAdmin: () => api().open_tailscale_admin(),
+    openGate: () => api().open_tailscale_gate(),
+    onClose(reason) {
+      walkthroughSeen = true; api().walkthrough_done();
+      if (thenHost && (reason === "finish" || reason === "skip")) hostInternet();
+    },
+  });
+}
+$("btnInternet").onclick = async () => {
+  if (!walkthroughSeen) return openWalkthrough(true);
+  const t = await api().tailscale_check();
+  if (!t.installed || !t.loggedIn) {
+    return modal("TAILSCALE ISN'T READY", `<p>${t.installed ? "Tailscale is installed but not signed in." : "Tailscale isn't installed on this laptop."}</p>
+      <p class="hint">The walkthrough shows you what to do, step by step.</p>`,
+      [{ text: "CANCEL" }, { text: "SHOW WALKTHROUGH", cls: "btn-green", do: () => openWalkthrough(true) }]);
+  }
+  if (!t.gate) {
+    line("Opening the firewall gate for Tailscale friends (one admin prompt)...", "info");
+    if (!(await api().open_tailscale_gate())) line("The gate wasn't opened, so friends may not be able to connect.", "warn");
+  }
+  hostInternet();
 };
 $("btnStop").onclick = () => api().stop();
 $("btnSave").onclick = () => api().save_now();
@@ -225,8 +259,35 @@ $("btnSettings").onclick = async () => {
   const b = await api().boot();
   $("sRam").value = b.settings.ram_gb; $("sAuto").value = b.settings.autosave_min;
   $("sVer").value = (lastStatus && lastStatus.mc_version) || "";
-  $("sErr").textContent = ""; $("settingsModal").hidden = false;
+  $("sErr").textContent = ""; showTab("General"); $("settingsModal").hidden = false;
 };
+function showTab(name) {
+  for (const n of ["General", "Net"]) {
+    const on = n === name;
+    $("tab" + n).classList.toggle("on", on);
+    $("tab" + n).setAttribute("aria-selected", String(on));
+    $("tab" + n).tabIndex = on ? 0 : -1;
+    $("pane" + n).hidden = !on;
+  }
+  if (name === "Net") refreshNet();
+}
+async function refreshNet() {
+  const t = await api().tailscale_check();
+  const fact = (id, ok, yes, no) => { $(id).textContent = ok ? yes : no; $(id).className = ok ? "ok" : "no"; };
+  fact("nInstalled", t.installed, "installed", "not installed");
+  fact("nSigned", t.loggedIn, "yes" + (t.host ? " (" + t.host + ")" : ""), "no");
+  fact("nIp", !!t.ip, t.ip || "", "none yet");
+  fact("nGate", t.gate, "open for Tailscale friends", "not open yet");
+}
+$("tabGeneral").onclick = () => showTab("General");
+$("tabNet").onclick = () => showTab("Net");
+document.querySelector(".tabs").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    const next = $("tabGeneral").classList.contains("on") ? "Net" : "General";
+    showTab(next); $("tab" + next).focus(); e.preventDefault();
+  }
+});
+$("sWalk").onclick = () => { $("settingsModal").hidden = true; openWalkthrough(false); };
 $("sClose").onclick = () => { $("settingsModal").hidden = true; };
 $("sSave").onclick = async () => {
   const s = await api().save_settings({ ram_gb: $("sRam").value, autosave_min: $("sAuto").value });
@@ -235,7 +296,7 @@ $("sSave").onclick = async () => {
 $("sVerGo").onclick = async () => { const r = await api().set_version($("sVer").value); $("sErr").textContent = r.ok ? "Version changed." : r.error; poll(); };
 $("sRestore").onclick = async () => { const r = await api().restore_previous(); $("sErr").textContent = r.ok ? "Previous save restored." : r.error; poll(); };
 $("sFolder").onclick = () => api().open_folder();
-$("sTailscale").onclick = () => { api().open_tailscale_admin(); $("sErr").textContent = "Opened Tailscale admin in your browser. Use the host machine's Share menu."; };
+$("sTailscale").onclick = () => { api().open_tailscale_admin(); $("sErr").textContent = "Opened Tailscale admin in your browser. Use this computer's Share menu."; };
 $("sCheckUpdate").onclick = () => { api().check_update(); $("sErr").textContent = updateUrl ? "Update available (banner at top)." : "Checking... if nothing appears, you're up to date."; };
 $("sLeave").onclick = async () => { const r = await api().leave_group(); if (r.ok) location.reload(); else $("sErr").textContent = r.error; };
 /* ---------------- world screen ---------------- */
@@ -323,6 +384,8 @@ let appVersion = "";
 async function boot() {
   const b = await api().boot();
   appVersion = b.version || "";
+  platform = b.platform || "windows";
+  walkthroughSeen = !!(b.settings && b.settings.walkthrough_seen);
   if (!b.has_group) { $("setup").hidden = false; showSetup("setupPick"); api().check_update(); return; }
   $("groupName").textContent = "/ " + b.group_name;
   $("main").hidden = false; $("btnSettings").hidden = false; $("btnWorld").hidden = false;

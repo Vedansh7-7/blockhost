@@ -27,3 +27,10 @@ Thumbs.db
 # Google OAuth credentials
 client_secret*.json
 credentials*.json
+
+# Impeccable working files (screenshots, decision mocks, local config)
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/build/
+.impeccable/config.local.json
+.impeccable/questions/

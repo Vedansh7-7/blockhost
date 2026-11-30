@@ -110,6 +110,18 @@ hr { border: 0; border-top: var(--px) solid var(--stone-800); margin: 18px 0; }
 .btn.big { font-size: 13px; padding: 16px 18px 15px; }
 .btn-green { --face: var(--grass-500); --hi: var(--grass-300); --lo: var(--grass-700); }
 .btn-red { --face: var(--ember-600); --hi: var(--ember-400); --lo: #4a120b; }
+.btn-gold { --face: #75520e; --hi: var(--gold-400); --lo: #3f2c06; }
+.tabs { display: flex; gap: 8px; margin: 0 0 16px; border-bottom: var(--px) solid var(--stone-800); }
+.tab {
+  font-family: "Pixel", monospace; font-size: 11px; color: var(--ink-dim); cursor: pointer;
+  background: var(--stone-800); border: var(--px) solid #000; border-bottom: 0;
+  padding: 12px 14px 10px; min-height: 44px; text-shadow: 2px 2px 0 #000;
+}
+.tab.on { color: var(--soil-900); background: var(--gold-400); text-shadow: none; }
+.tab:focus-visible { outline: var(--px) solid var(--gold-400); outline-offset: 2px; }
+.net-facts { margin: 6px 0 14px; }
+.net-facts .ok { color: var(--grass-300); }
+.net-facts .no { color: var(--ember-400); }
 .btn-icon { padding: 9px 12px 8px; }
 
 /* ---------- status panel ---------- */

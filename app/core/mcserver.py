@@ -1,5 +1,6 @@
 """Running the Minecraft server process: Java lookup, server.jar download, console I/O."""
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -179,16 +180,44 @@ def lan_ips():
     return [ip for ip in ips if not ip.startswith("127.")]
 
 
+def tailscale_exe():
+    """Path to the official Tailscale CLI, or None if Tailscale isn't installed."""
+    exe = shutil.which("tailscale")
+    if exe:
+        return exe
+    for c in (r"C:\Program Files\Tailscale\tailscale.exe",
+              "/Applications/Tailscale.app/Contents/MacOS/Tailscale",
+              "/usr/local/bin/tailscale", "/opt/homebrew/bin/tailscale"):
+        if os.path.exists(c):
+            return c
+    return None
+
+
+def tailscale_status(port=25565):
+    """What the walkthrough and Settings need to know about Tailscale on this machine."""
+    exe = tailscale_exe()
+    info = {"installed": bool(exe), "loggedIn": False, "ip": None, "host": None,
+            "gate": system.tailscale_rule_exists(port)}
+    if not exe:
+        return info
+    try:
+        out = subprocess.run([exe, "status", "--json"], capture_output=True, text=True,
+                             timeout=10, creationflags=NO_WINDOW).stdout
+        data = json.loads(out or "{}")
+        me = data.get("Self") or {}
+        info["loggedIn"] = data.get("BackendState") == "Running"
+        dns = (me.get("DNSName") or "").split(".")[0]
+        info["host"] = dns or me.get("HostName") or None      # the name the admin console lists
+        ips = [a for a in (me.get("TailscaleIPs") or []) if a.startswith("100.")]
+        info["ip"] = ips[0] if ips and info["loggedIn"] else None
+    except (OSError, subprocess.SubprocessError, ValueError):
+        pass
+    return info
+
+
 def tailscale_ips():
     """The host's Tailscale 100.x addresses, if Tailscale is installed and up. [] otherwise."""
-    exe = shutil.which("tailscale")
-    if not exe:
-        for c in (r"C:\Program Files\Tailscale\tailscale.exe",
-                  "/Applications/Tailscale.app/Contents/MacOS/Tailscale",
-                  "/usr/local/bin/tailscale", "/opt/homebrew/bin/tailscale"):
-            if os.path.exists(c):
-                exe = c
-                break
+    exe = tailscale_exe()
     if not exe:
         return []
     try:
