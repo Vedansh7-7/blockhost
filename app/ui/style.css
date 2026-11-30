@@ -131,6 +131,10 @@ hr { border: 0; border-top: var(--px) solid var(--stone-800); margin: 18px 0; }
 
 .join-box { background: var(--console); border: var(--px) solid #000; padding: 12px; }
 .join-box .label { font-size: 9px; color: var(--ink-dim); margin-bottom: 6px; }
+.join-box .sublabel { font-family: "Pixel", monospace; font-size: 8px; color: var(--gold-400); margin: 8px 0 2px; }
+.update-bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--gold-400); color: #1b140e; border-bottom: var(--px) solid #000; }
+.update-bar span { flex: 1; font-family: "Pixel", monospace; font-size: 10px; }
+.update-bar .btn { --face: var(--stone-500); }
 .ip { font-size: 34px; color: var(--grass-300); cursor: pointer; display: block; text-align: left;
       background: none; border: 0; padding: 0; font-family: "Term", monospace; }
 .ip:hover { text-decoration: underline; }

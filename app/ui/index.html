@@ -16,6 +16,12 @@
   <button class="btn btn-icon" id="btnQuit" title="Quit safely">QUIT</button>
 </header>
 
+<div id="updateBar" class="update-bar" hidden>
+  <span id="updateText">A new version of BlockHost is available.</span>
+  <button class="btn btn-green" id="updateBtn">UPDATE NOW</button>
+  <button class="btn" id="updateLater">LATER</button>
+</div>
+
 <!-- ================= SETUP ================= -->
 <main id="setup" class="screen" hidden>
   <section class="slab setup-pick" id="setupPick">
@@ -67,8 +73,9 @@
 
     <div id="joinBox" class="join-box" hidden>
       <div class="label">JOIN ADDRESS</div>
-      <div id="ipList"></div>
-      <div class="hint">Multiplayer &gt; Add Server. Same Wi-Fi only.</div>
+      <div id="lanWrap" hidden><div class="sublabel">Same Wi-Fi (LAN)</div><div id="ipList"></div></div>
+      <div id="tsWrap" hidden><div class="sublabel">Internet (Tailscale)</div><div id="tsList"></div></div>
+      <div class="hint">Minecraft &gt; Multiplayer &gt; Add Server.</div>
     </div>
 
     <dl class="facts">
@@ -119,6 +126,12 @@
     <div class="row">
       <button class="btn" id="sRestore">RESTORE PREVIOUS SAVE</button>
       <button class="btn" id="sFolder">OPEN LOCAL FOLDER</button>
+    </div>
+    <hr>
+    <p class="hint">Play over the internet: install Tailscale, then share this machine with friends.</p>
+    <div class="row">
+      <button class="btn" id="sTailscale">SHARE VIA TAILSCALE</button>
+      <button class="btn" id="sCheckUpdate">CHECK FOR UPDATES</button>
     </div>
     <div class="row">
       <button class="btn btn-red" id="sLeave">LEAVE GROUP ON THIS LAPTOP</button>

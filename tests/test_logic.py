@@ -264,6 +264,34 @@ addons.apply({"talking_villagers": False})
 check("villager datapack removed when disabled", not os.path.isdir(dp))
 shutil.rmtree(world_dir, ignore_errors=True)
 
+# ======================= updater =======================
+from core import updater  # noqa: E402
+check("version compare handles multi-digit", updater._tuple("0.10.0") > updater._tuple("0.9.9"))
+check("version compare equal is not newer", not (updater._tuple("0.5.0") < updater._tuple("0.5.0")))
+check("asset name chosen for this OS", bool(updater._asset_name()))
+import urllib.request as _ur  # noqa: E402
+
+
+def _mock_release(tag):
+    import io as _io
+    body = json.dumps({"tag_name": tag, "body": "notes",
+                       "assets": [{"name": updater._asset_name(),
+                                   "browser_download_url": "https://example/dl"}]}).encode()
+
+    class _R(_io.BytesIO):
+        headers = {"Content-Length": str(len(body))}
+        def __enter__(s): return s
+        def __exit__(s, *a): pass
+    return lambda req, timeout=0: _R(body)
+
+
+_orig = _ur.urlopen
+_ur.urlopen = _mock_release("v99.0.0")
+check("update offered when release is newer", (updater.check_latest() or {}).get("version") == "v99.0.0")
+_ur.urlopen = _mock_release("v0.0.1")
+check("no update when release is older", updater.check_latest() is None)
+_ur.urlopen = _orig
+
 # ======================= end-to-end with a real server =======================
 if "--e2e" in sys.argv:
     mcserver.add_firewall_rule = lambda port: True     # no admin prompt in tests

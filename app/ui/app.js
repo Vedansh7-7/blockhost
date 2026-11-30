@@ -56,8 +56,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 /* ---------------- status ---------------- */
 let phase = "idle", lastStatus = null, beatOk = null;
 
-function renderIps(ips, port) {
-  const box = $("ipList"); box.innerHTML = "";
+function renderIps(boxId, ips, port) {
+  const box = $(boxId); box.innerHTML = "";
   for (const ip of ips || []) {
     const addr = port && port !== 25565 ? `${ip}:${port}` : ip;
     const b = document.createElement("button"); b.className = "ip"; b.textContent = addr; b.title = "Click to copy";
@@ -87,8 +87,11 @@ function render(s) {
 
   const hostingHere = phase === "running";
   const someoneElse = s.state === "running" && !s.mine && !s.resume && phase === "idle";
-  show("joinBox", (hostingHere || someoneElse) && (s.ip || []).length);
-  renderIps(s.ip, s.port);
+  const lan = s.ip || [], ts = s.ts_ip || [];
+  show("joinBox", (hostingHere || someoneElse) && (lan.length || ts.length));
+  show("lanWrap", lan.length); show("tsWrap", ts.length);
+  renderIps("ipList", lan, s.port);
+  renderIps("tsList", ts, s.port);
 
   $("fWorld").textContent = s.world ? `save #${s.world.gen} by ${s.world.saved_by}` : (s.state ? "new world (none saved yet)" : "-");
   $("fSaved").textContent = s.world ? ago(s.world.age) : "-";
@@ -119,6 +122,7 @@ window.onEvent = (kind, d) => {
   switch (kind) {
     case "log": line(d.text, d.level); break;
     case "console": line(d.line, "srv"); break;
+    case "update_available": showUpdate(d); break;
     case "phase": phase = d.phase; render(); poll(); break;
     case "heartbeat": beatOk = d.ok; if (!d.ok) line("Heartbeat hiccup: " + d.err + " (game unaffected)", "warn"); render(); break;
     case "busy": $("busyText").textContent = d.text || ""; if (!d.text) $("progress").hidden = true; break;
@@ -231,6 +235,8 @@ $("sSave").onclick = async () => {
 $("sVerGo").onclick = async () => { const r = await api().set_version($("sVer").value); $("sErr").textContent = r.ok ? "Version changed." : r.error; poll(); };
 $("sRestore").onclick = async () => { const r = await api().restore_previous(); $("sErr").textContent = r.ok ? "Previous save restored." : r.error; poll(); };
 $("sFolder").onclick = () => api().open_folder();
+$("sTailscale").onclick = () => { api().open_tailscale_admin(); $("sErr").textContent = "Opened Tailscale admin in your browser. Use the host machine's Share menu."; };
+$("sCheckUpdate").onclick = () => { api().check_update(); $("sErr").textContent = updateUrl ? "Update available (banner at top)." : "Checking... if nothing appears, you're up to date."; };
 $("sLeave").onclick = async () => { const r = await api().leave_group(); if (r.ok) location.reload(); else $("sErr").textContent = r.error; };
 /* ---------------- world screen ---------------- */
 const TYPE_NAMES = { normal: "Normal", large_biomes: "Large Biomes", amplified: "Amplified", flat: "Flat" };
@@ -298,14 +304,31 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { closeModal(); $("settingsModal").hidden = true; $("worldModal").hidden = true; }
 });
 
+/* ---------------- update banner ---------------- */
+let updateUrl = null;
+function showUpdate(d) {
+  updateUrl = d.url;
+  $("updateText").textContent = `BlockHost ${d.version} is available (you have ${appVersion}).`;
+  $("updateBar").hidden = false;
+}
+$("updateBtn").onclick = () => {
+  $("updateBtn").disabled = true;
+  $("updateText").textContent = "Downloading the update...";
+  api().apply_update(updateUrl);
+};
+$("updateLater").onclick = () => { $("updateBar").hidden = true; };
+
 /* ---------------- boot ---------------- */
+let appVersion = "";
 async function boot() {
   const b = await api().boot();
-  if (!b.has_group) { $("setup").hidden = false; showSetup("setupPick"); return; }
+  appVersion = b.version || "";
+  if (!b.has_group) { $("setup").hidden = false; showSetup("setupPick"); api().check_update(); return; }
   $("groupName").textContent = "/ " + b.group_name;
   $("main").hidden = false; $("btnSettings").hidden = false; $("btnWorld").hidden = false;
-  line("BlockHost ready. Checking who is hosting...", "info");
+  line(`BlockHost ${appVersion} ready. Checking who is hosting...`, "info");
   render(); poll();
+  api().check_update();
   setInterval(() => { if (phase === "idle" || phase === "running") poll(); }, 20000);
 }
 window.addEventListener("pywebviewready", boot);

@@ -9,7 +9,8 @@ import webbrowser
 
 import webview
 
-from core import config, crypto, mcserver, system
+from core import config, crypto, mcserver, system, updater
+from core.version import VERSION
 from core.drive import Drive, DriveError, login
 from core.session import Busy, Session
 
@@ -51,7 +52,34 @@ class Api:
     # ---------- boot / setup ----------
     def boot(self):
         return {"has_group": bool(self._group), "group_name": (self._group or {}).get("group_name"),
-                "settings": config.load_settings()}
+                "settings": config.load_settings(), "version": VERSION}
+
+    def check_update(self):
+        """Background: tell the UI if a newer release exists. Never blocks anything."""
+        def run():
+            try:
+                info = updater.check_latest()
+                if info:
+                    self.emit("update_available", info)
+            except Exception:
+                pass  # offline, rate-limited, or running from source: just skip
+        if updater.is_frozen():
+            threading.Thread(target=run, daemon=True).start()
+
+    def apply_update(self, url):
+        def run():
+            try:
+                res = updater.apply_update(url, lambda m: self.emit("log", {"text": m, "level": "info"}),
+                                           lambda a, b: self.emit("progress", {"done": a, "total": b}))
+                if res.get("restart"):
+                    self.allow_close = True
+                    self._window.destroy()
+            except Exception as e:
+                self.emit("error", {"text": f"Update failed: {e}"})
+        threading.Thread(target=run, daemon=True).start()
+
+    def open_tailscale_admin(self):
+        webbrowser.open("https://login.tailscale.com/admin/machines")
 
     def pick_group_file(self):
         r = self._window.create_file_dialog(webview.OPEN_DIALOG, file_types=("BlockHost group (*.bhgroup)", "All files (*.*)"))

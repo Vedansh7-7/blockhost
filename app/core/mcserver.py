@@ -179,6 +179,26 @@ def lan_ips():
     return [ip for ip in ips if not ip.startswith("127.")]
 
 
+def tailscale_ips():
+    """The host's Tailscale 100.x addresses, if Tailscale is installed and up. [] otherwise."""
+    exe = shutil.which("tailscale")
+    if not exe:
+        for c in (r"C:\Program Files\Tailscale\tailscale.exe",
+                  "/Applications/Tailscale.app/Contents/MacOS/Tailscale",
+                  "/usr/local/bin/tailscale", "/opt/homebrew/bin/tailscale"):
+            if os.path.exists(c):
+                exe = c
+                break
+    if not exe:
+        return []
+    try:
+        out = subprocess.run([exe, "ip", "-4"], capture_output=True, text=True,
+                             timeout=10, creationflags=NO_WINDOW).stdout
+        return [ln.strip() for ln in out.splitlines() if ln.strip().startswith("100.")]
+    except (OSError, subprocess.SubprocessError):
+        return []
+
+
 def firewall_rule_exists(port):
     return system.firewall_rule_exists(port)
 

@@ -128,7 +128,8 @@ CI runs the full test suite, including a real Minecraft server, on Windows and m
 ## Roadmap
 
 - [ ] Import an existing world from the UI
-- [ ] Optional Tailscale address display for remote friends
+- [x] Tailscale address shown in the app (v0.5.0)
+- [x] Self-update from GitHub releases (v0.5.0)
 - [ ] More storage backends (S3-compatible, WebDAV)
 - [ ] Paper/Fabric server support
 

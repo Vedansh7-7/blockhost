@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 (2026-11-30)
+- **Tailscale address shown in-app**: the JOIN ADDRESS box now lists both the LAN (`192.168.x`)
+  and the Internet (Tailscale `100.x`) address of the host, so remote friends get the right one
+  without running `tailscale ip` by hand.
+- **Self-update**: BlockHost checks GitHub on launch and shows an "update available" banner.
+  **Update now** downloads the new build and (on Windows) restarts into it — no reinstall. macOS
+  downloads the new build and reveals it to drop into Applications.
+- **OPTIONS** gained *Share via Tailscale* (opens the admin console) and *Check for updates*.
+
 ## 0.4.0 (2026-11-30)
 - **RESUME**: if BlockHost is closed before the final save finishes, it now recognises its own
   unfinished session and offers RESUME (continue from this laptop) or USE DRIVE COPY, instead of

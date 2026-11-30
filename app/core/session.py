@@ -74,6 +74,7 @@ class Session:
         return {
             "state": st, "mine": mine, "host": data.get("host"), "ip": data.get("ip", []),
             "port": data.get("port", 25565), "players": data.get("players", []),
+            "ts_ip": data.get("ts_ip", []),
             "gen": data.get("gen", 0), "heartbeat_age": int(age), "mc_version": data.get("mc_version"),
             "world": cur and {"gen": cur.get("gen"), "saved_by": cur.get("saved_by"),
                               "age": int(now - cur.get("saved_at", now)), "size": cur.get("size")},
@@ -128,7 +129,8 @@ class Session:
         nonce = secrets.token_hex(8)
         model = dict(data)
         model.update(state="running", gen=int(data.get("gen", 0)) + 1, nonce=nonce, host=self.me,
-                     ip=mcserver.lan_ips(), port=mcserver.server_port(), players=[], started=now)
+                     ip=mcserver.lan_ips(), ts_ip=mcserver.tailscale_ips(),
+                     port=mcserver.server_port(), players=[], started=now)
         self.drive.write_json(self.group["state_id"], model)
         self.log("Claimed the server. Making sure nobody else clicked at the same moment...")
         time.sleep(config.CLAIM_SETTLE_SEC)
