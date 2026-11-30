@@ -219,6 +219,51 @@ laptop("LAPTOP-E").start({"ram_gb": 1, "autosave_min": 20, "eula": False})
 check("start without EULA asks for it and does not claim",
       any(k == "need_eula" for k, _ in events) and state()["state"] == "idle")
 
+# ======================= single instance per laptop =======================
+from core import system  # noqa: E402
+check("own_laptop true for the first caller", system.own_laptop(config.HOME) is True)
+
+# ======================= resume / backup of an unfinished session =======================
+R = laptop("LAPTOP-R")
+R._claim(False)                       # claim and leave a dirty marker, as a crash would
+R._new_world = None
+R._mark(True)
+nonce = R.model["nonce"]
+R.model = None                        # simulate the app being reopened: no live session
+st = fd.read_json(state_id)[0]
+check("state still shows our claim (lock not released)", st["state"] == "running" and st["nonce"] == nonce)
+check("_can_resume true for our own leftover lock", R._can_resume(st) is True)
+other = dict(st, nonce="someone-else", host="LAPTOP-X")
+check("_can_resume false when the lock is someone else's", R._can_resume(other) is False)
+
+# backup: an unsaved local world is moved to recovered/, never deleted
+world_dir = os.path.join(config.SERVER_DIR, "world")
+os.makedirs(world_dir, exist_ok=True)
+open(os.path.join(world_dir, "level.dat"), "w").write("precious")
+config.save_session({"nonce": nonce, "gen": st["gen"], "dirty": True,
+                     "group": state_id, "new_world": None})
+R.model = dict(st)
+R._keep_unsaved_world()
+recovered = os.path.join(config.RECOVERED_DIR)
+saved = [p for p in (os.listdir(recovered) if os.path.isdir(recovered) else [])]
+check("unsaved world moved to recovered/ (not deleted)",
+      len(saved) == 1 and os.path.exists(os.path.join(recovered, saved[0], "world", "level.dat")))
+check("backup left no world in the server dir", not os.path.isdir(world_dir))
+R._release()
+config.save_session(None)
+
+# ======================= talking-villagers add-on =======================
+from core import addons  # noqa: E402
+os.makedirs(world_dir, exist_ok=True)
+addons.apply({"talking_villagers": True})
+dp = os.path.join(world_dir, "datapacks", "blockhost_villagers")
+check("villager datapack installed when enabled",
+      os.path.isfile(os.path.join(dp, "pack.mcmeta")) and
+      os.path.isfile(os.path.join(dp, "data", "blockhost_villagers", "function", "speak.mcfunction")))
+addons.apply({"talking_villagers": False})
+check("villager datapack removed when disabled", not os.path.isdir(dp))
+shutil.rmtree(world_dir, ignore_errors=True)
+
 # ======================= end-to-end with a real server =======================
 if "--e2e" in sys.argv:
     mcserver.add_firewall_rule = lambda port: True     # no admin prompt in tests

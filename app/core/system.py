@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import webbrowser
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -104,6 +105,34 @@ def _dpapi(data: bytes, protect: bool) -> bytes:
         return ctypes.string_at(out.pbData, out.cbData)
     finally:
         kernel32.LocalFree(out.pbData)
+
+
+# ======================= one hosting BlockHost per laptop =======================
+
+_laptop_lock = None
+_laptop_guard = threading.Lock()
+
+
+def own_laptop(home):
+    """True if this is the only BlockHost here. The OS drops the lock if the app dies."""
+    global _laptop_lock
+    with _laptop_guard:
+        if _laptop_lock is None:
+            os.makedirs(home, exist_ok=True)
+            f = open(os.path.join(home, "instance.lock"), "a+")
+            try:
+                if IS_WIN:
+                    import msvcrt
+                    f.seek(0)
+                    msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                f.close()
+                return False
+            _laptop_lock = f
+        return True
 
 
 # ======================= Java =======================

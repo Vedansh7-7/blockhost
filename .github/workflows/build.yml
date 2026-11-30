@@ -58,7 +58,7 @@ jobs:
       - name: Build Windows exe
         if: runner.os == 'Windows'
         run: |
-          pyinstaller --noconfirm --clean --onefile --windowed --name BlockHost --icon app/icon.ico --add-data "app/ui;ui" --paths app app/main.py
+          pyinstaller --noconfirm --clean --onefile --windowed --name BlockHost --icon app/icon.ico --add-data "app/ui;ui" --add-data "app/datapacks;datapacks" --paths app app/main.py
           Copy-Item dist/BlockHost.exe "${{ matrix.asset }}"
 
       - name: Build macOS app
@@ -66,7 +66,7 @@ jobs:
         run: |
           pyinstaller --noconfirm --clean --windowed --name BlockHost --icon app/icon.ico \
             --osx-bundle-identifier io.github.blockhost.launcher \
-            --add-data "app/ui:ui" --paths app app/main.py
+            --add-data "app/ui:ui" --add-data "app/datapacks:datapacks" --paths app app/main.py
           # smoke test: the bundled binary must start and import everything
           test -x dist/BlockHost.app/Contents/MacOS/BlockHost
           ditto -c -k --keepParent dist/BlockHost.app "${{ matrix.asset }}"

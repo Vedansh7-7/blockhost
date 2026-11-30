@@ -18,7 +18,7 @@ import time
 import traceback
 import zipfile
 
-from . import config, crypto, mcserver
+from . import addons, config, crypto, mcserver, system
 from .drive import Drive, DriveError
 
 
@@ -82,12 +82,41 @@ class Session:
             "world_settings": mcserver.clean_world_settings(data.get("world_settings")),
             "new_world": data.get("new_world"),
             "seed": (data.get("world_info") or {}).get("seed"),
+            "resume": self._can_resume(data),
         }
+
+    # ---------------- unfinished sessions on this laptop ----------------
+    def _marker(self):
+        """This laptop's crash marker, or None if it belongs to a different group."""
+        m = config.load_session()
+        return m if m and m.get("group", self.group["state_id"]) == self.group["state_id"] else None
+
+    def _mark(self, dirty):
+        config.save_session({"nonce": self.model["nonce"], "gen": self.model["gen"], "dirty": dirty,
+                             "group": self.group["state_id"], "new_world": self._new_world})
+
+    def _can_resume(self, data):
+        """True if Drive's lock is our own, left behind by a BlockHost that was closed or crashed."""
+        m = self._marker()
+        return bool(self.model is None and self.phase == "idle" and data.get("state") == "running"
+                    and m and m.get("nonce") == data.get("nonce") and system.own_laptop(config.HOME))
+
+    def _keep_unsaved_world(self):
+        """Moves an unsaved local world aside before Drive's copy replaces it."""
+        if not os.path.isdir(os.path.join(config.SERVER_DIR, "world")):
+            return
+        dest = os.path.join(config.RECOVERED_DIR, time.strftime("world-%Y%m%d-%H%M%S"))
+        os.makedirs(dest)
+        for item in config.WORLD_ITEMS:
+            src = os.path.join(config.SERVER_DIR, item)
+            if os.path.exists(src):
+                os.rename(src, os.path.join(dest, item))
+        self.log(f"The unsaved world on this laptop was not used. It is kept in: {dest}", "warn")
 
     # ---------------- lock ----------------
     def _claim(self, takeover):
         data, mtime, now = self.read_state()
-        marker = config.load_session()
+        marker = self._marker()
         if data.get("state") == "running":
             own_crash = marker and marker.get("nonce") == data.get("nonce")
             stale = now - mtime > config.STALE_SEC
@@ -188,6 +217,7 @@ class Session:
                         self.model.pop("new_world", None)
                         drop = [world.get("previous")] + ([old_arch] if old_cur else [])
                         self._new_world = None
+                        self._mark(True)
                     else:
                         self.model["world"] = {"current": entry, "previous": world.get("current"),
                                                "archive": world.get("archive")}
@@ -234,10 +264,13 @@ class Session:
                     pass
 
     # ---------------- start ----------------
-    def start(self, settings, takeover=False):
+    def start(self, settings, takeover=False, use_drive=False):
         if not settings.get("eula"):
             self.emit("need_eula", {})
             return
+        if not system.own_laptop(config.HOME):
+            raise RuntimeError("BlockHost is already open in another window on this laptop. Use that one.")
+        self.fenced = self.unsaved = False
         self.set_phase("starting")
         try:
             data, _, _ = self.read_state()
@@ -259,12 +292,18 @@ class Session:
             local_newer = bool(marker and marker.get("dirty") and
                                (not cur or marker.get("gen", -1) >= cur.get("gen", -1)))
             # dirty=True means "the world on this laptop is newer than Drive"
-            config.save_session({"nonce": self.model["nonce"], "gen": self.model["gen"], "dirty": local_newer})
+            local_newer = (local_newer and not use_drive
+                           and os.path.isdir(os.path.join(config.SERVER_DIR, "world")))
+            stored = config.load_session()
+            if stored and stored.get("dirty") and not local_newer:
+                self._keep_unsaved_world()      # raises before anything is replaced if it can't be kept
             nw = prev.get("new_world")
-            self._new_world = None
-            if local_newer and os.path.isdir(os.path.join(config.SERVER_DIR, "world")):
+            # a crash before a new world's first save: the local world IS that new world
+            self._new_world = marker.get("new_world") if local_newer else None
+            self._mark(local_newer)
+            if local_newer:
                 self.log("Last session on this laptop didn't finish saving. Using the newer local world.", "warn")
-                if nw:
+                if nw and not self._new_world:
                     self.log("The requested NEW WORLD will be created next time, after this one is saved.", "warn")
                 self.unsaved = True
             elif nw:
@@ -284,6 +323,7 @@ class Session:
                         shutil.rmtree(p)
                 self.log("No world in Drive yet. A brand new world will be generated.")
             mcserver.prepare_files(online, data.get("world_settings"), self._new_world)
+            addons.apply(mcserver.clean_world_settings(data.get("world_settings")))
 
             self.server = mcserver.Server(java, settings["ram_gb"], lambda l: self.emit("console", {"line": l}))
             self.server.start()
@@ -298,7 +338,7 @@ class Session:
             if m:
                 self.model["world_info"] = {"seed": m.group(1)}
             self.unsaved = True
-            config.save_session({"nonce": self.model["nonce"], "gen": self.model["gen"], "dirty": True})
+            self._mark(True)
             self.set_phase("running")
             self.log("Server is up. Friends can join now.", "ok")
             threading.Thread(target=self._autosave_loop, args=(settings["autosave_min"],), daemon=True).start()
@@ -313,6 +353,9 @@ class Session:
                 self.server.stop()
             if self.model and not self.unsaved:
                 self._release()
+            elif self.model:            # unsaved world: keep the lock so RESUME works
+                self._stop_evt.set()
+                self.model = self.server = None
             self.set_phase("idle")
             raise
 

@@ -8,5 +8,5 @@ if [ ! -d .venv ]; then
 fi
 .venv/bin/pyinstaller --noconfirm --clean --windowed --name BlockHost \
   --icon app/icon.ico --osx-bundle-identifier io.github.blockhost.launcher \
-  --add-data "app/ui:ui" --paths app app/main.py
+  --add-data "app/ui:ui" --add-data "app/datapacks:datapacks" --paths app app/main.py
 echo "Built: $(pwd)/dist/BlockHost.app"

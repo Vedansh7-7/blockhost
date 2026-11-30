@@ -118,8 +118,8 @@ class Api:
         except Exception as e:
             return {"error": str(e), "phase": self._session.phase if self._session else "idle"}
 
-    def start(self, takeover=False):
-        self._bg(self._session.start, config.load_settings(), bool(takeover))
+    def start(self, takeover=False, use_drive=False):
+        self._bg(self._session.start, config.load_settings(), bool(takeover), bool(use_drive))
 
     def stop(self):
         self._bg(self._session.stop)

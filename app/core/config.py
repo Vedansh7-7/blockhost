@@ -8,6 +8,7 @@ from . import system
 HOME = system.data_home()
 SERVER_DIR = os.path.join(HOME, "server")
 TMP_DIR = os.path.join(HOME, "tmp")
+RECOVERED_DIR = os.path.join(HOME, "recovered")  # unsaved worlds moved aside; BlockHost never deletes these
 GROUP_CACHE = os.path.join(HOME, "group.cache")
 LEGACY_GROUP_CACHE = os.path.join(HOME, "group.dpapi")  # v1 name (Windows only)
 SETTINGS = os.path.join(HOME, "settings.json")

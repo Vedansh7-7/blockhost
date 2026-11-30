@@ -78,6 +78,7 @@ function render(s) {
   else if (phase === "stopping") { t = "STOPPING..."; st = "Saving the world to Drive. Don't close the laptop."; lampCls = "lamp-gold"; }
   else if (phase === "saving") { t = "SAVE FAILED"; st = "World is safe on this laptop. Retry when online."; lampCls = "lamp-red"; }
   else if (phase === "running" || s.mine) { t = "YOU ARE HOSTING"; st = "Keep this window open while people play."; lampCls = "lamp-green"; }
+  else if (s.resume) { t = "UNFINISHED SESSION"; st = "BlockHost closed on this laptop before the last save finished."; lampCls = "lamp-gold"; }
   else if (s.state === "running") { t = "HOSTED BY"; st = s.host || "someone"; lampCls = "lamp-green"; }
   else if (s.state === "stale") { t = "HOST NOT RESPONDING"; st = `${s.host || "Someone"} stopped sending heartbeats ${ago(s.heartbeat_age)}.`; lampCls = "lamp-red"; }
   else if (s.state === "idle") { t = "IDLE"; st = "Nobody is hosting. You can start the server."; lampCls = "lamp-idle"; }
@@ -85,7 +86,7 @@ function render(s) {
   lamp.className = "lamp " + lampCls; title.textContent = t; sub.textContent = st;
 
   const hostingHere = phase === "running";
-  const someoneElse = s.state === "running" && !s.mine && phase === "idle";
+  const someoneElse = s.state === "running" && !s.mine && !s.resume && phase === "idle";
   show("joinBox", (hostingHere || someoneElse) && (s.ip || []).length);
   renderIps(s.ip, s.port);
 
@@ -98,7 +99,7 @@ function render(s) {
 
   show("btnStart", phase === "idle");
   $("btnStart").disabled = someoneElse || !!s.error;
-  $("btnStart").textContent = s.state === "stale" ? "TAKE OVER" : someoneElse ? "JOIN THEM INSTEAD" : "START HOSTING";
+  $("btnStart").textContent = s.resume ? "RESUME" : s.state === "stale" ? "TAKE OVER" : someoneElse ? "JOIN THEM INSTEAD" : "START HOSTING";
   show("btnStop", phase === "running");
   show("btnSave", phase === "running");
   show("btnRetry", phase === "saving");
@@ -196,6 +197,12 @@ $("createGo").onclick = async () => {
 
 /* ---------------- main buttons ---------------- */
 $("btnStart").onclick = () => {
+  if (lastStatus && lastStatus.resume) {
+    const go = (useDrive) => { phase = "starting"; render(); api().start(false, useDrive); };
+    return modal("UNFINISHED SESSION", `<p>The last session on this laptop didn't finish saving. <b>RESUME</b> continues from the world on this laptop, which is the newest.</p>
+      <p class="hint">USE DRIVE COPY loads the last save from Drive instead. The unsaved world is kept in the <code>recovered</code> folder (OPTIONS &gt; OPEN LOCAL FOLDER).</p>`,
+      [{ text: "CANCEL" }, { text: "USE DRIVE COPY", do: () => go(true) }, { text: "RESUME", cls: "btn-green", do: () => go(false) }]);
+  }
   if (lastStatus && lastStatus.state === "stale") return hostBusy({ host: lastStatus.host, stale: true, age: lastStatus.heartbeat_age });
   phase = "starting"; render(); api().start(false);
 };
@@ -235,7 +242,7 @@ function fillWorld(s) {
   $("wPvp").checked = !!w.pvp; $("wKeepInv").checked = !!w.keep_inventory; $("wHardcore").checked = !!w.hardcore;
   $("wMotd").value = w.motd || ""; $("wMax").value = w.max_players ?? 20;
   $("wSpawn").value = w.spawn_protection ?? 16; $("wView").value = w.view_distance ?? 10;
-  $("wWhitelist").checked = !!w.whitelist;
+  $("wWhitelist").checked = !!w.whitelist; $("wVillagers").checked = !!w.talking_villagers;
   $("wSeed").textContent = s.seed || "unknown (host once to see it)";
   const busy = s.state === "running" || phase !== "idle";
   $("wLocked").hidden = !busy;
@@ -270,7 +277,7 @@ $("wSave").onclick = async () => worldResult(await api().set_world_settings({
   difficulty: $("wDifficulty").value, gamemode: $("wGamemode").value,
   pvp: $("wPvp").checked, keep_inventory: $("wKeepInv").checked, hardcore: $("wHardcore").checked,
   motd: $("wMotd").value, max_players: $("wMax").value, spawn_protection: $("wSpawn").value,
-  view_distance: $("wView").value, whitelist: $("wWhitelist").checked,
+  view_distance: $("wView").value, whitelist: $("wWhitelist").checked, talking_villagers: $("wVillagers").checked,
 }), "Saved. Applies the next time anyone hosts.");
 $("wNew").onclick = () => {
   const seed = $("wNewSeed").value.trim(), type = $("wType").value;

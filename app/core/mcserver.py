@@ -91,7 +91,8 @@ DIFFICULTIES = ("peaceful", "easy", "normal", "hard")
 GAMEMODES = ("survival", "creative", "adventure", "spectator")
 WORLD_DEFAULTS = {"difficulty": "easy", "gamemode": "survival", "hardcore": False, "pvp": True,
                   "keep_inventory": False, "max_players": 20, "spawn_protection": 16,
-                  "view_distance": 10, "motd": "BlockHost world", "whitelist": False}
+                  "view_distance": 10, "motd": "BlockHost world", "whitelist": False,
+                  "talking_villagers": False}
 
 
 def clean_world_settings(raw):
@@ -102,7 +103,7 @@ def clean_world_settings(raw):
         d["difficulty"] = raw["difficulty"]
     if raw.get("gamemode") in GAMEMODES:
         d["gamemode"] = raw["gamemode"]
-    for b in ("hardcore", "pvp", "keep_inventory", "whitelist"):
+    for b in ("hardcore", "pvp", "keep_inventory", "whitelist", "talking_villagers"):
         if b in raw:
             d[b] = bool(raw[b])
     for k, lo, hi in (("max_players", 1, 100), ("spawn_protection", 0, 64), ("view_distance", 3, 32)):
