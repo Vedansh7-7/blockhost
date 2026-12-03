@@ -10,13 +10,17 @@ on:
 permissions:
   contents: write   # only used to attach files to a release on version tags
 
+# Windows first. Mac builds are paused so releases never wait on GitHub's Mac machines.
+# To bring Mac back: repo Settings > Secrets and variables > Actions > Variables, add BUILD_MAC = true,
+# and restore the Mac rows in the release notes below.
+
 jobs:
   test:
     name: Tests (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-15]
+        os: ${{ fromJSON(vars.BUILD_MAC == 'true' && '["windows-latest","macos-15"]' || '["windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -37,16 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-latest
-            label: windows
-            asset: BlockHost-Windows.exe
-          - os: macos-15
-            label: macos-apple-silicon
-            asset: BlockHost-macOS-Apple-Silicon.zip
-          - os: macos-15-intel
-            label: macos-intel
-            asset: BlockHost-macOS-Intel.zip
+        include: ${{ fromJSON(vars.BUILD_MAC == 'true' && '[{"os":"windows-latest","label":"windows","asset":"BlockHost-Windows.exe"},{"os":"macos-15","label":"macos-apple-silicon","asset":"BlockHost-macOS-Apple-Silicon.zip"},{"os":"macos-15-intel","label":"macos-intel","asset":"BlockHost-macOS-Intel.zip"}]' || '[{"os":"windows-latest","label":"windows","asset":"BlockHost-Windows.exe"}]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -90,17 +85,14 @@ jobs:
         with:
           name: BlockHost ${{ github.ref_name }}
           body: |
-            ## Download for your computer
-            | Your computer | File |
-            |---|---|
-            | **Windows** 10 / 11 | `BlockHost-Windows.exe` |
-            | **Mac** with Apple chip (M1, M2, M3, M4) | `BlockHost-macOS-Apple-Silicon.zip` |
-            | **Mac** with Intel chip (older Macs) | `BlockHost-macOS-Intel.zip` |
+            ## Download
+            **Windows 10 / 11:** `BlockHost-Windows.exe`. Already on v0.5.0 or newer? Open BlockHost and press **UPDATE NOW**.
 
-            Not sure which Mac you have? Apple menu → **About This Mac** → look for "Chip: Apple M…" or "Processor: Intel".
+            Mac builds are paused for now and will return later.
 
-            **First launch:** Windows → *More info → Run anyway*. Mac → unzip, right-click BlockHost → *Open* → *Open*.
+            **First launch:** Windows → *More info → Run anyway*.
             Then **JOIN GROUP** with the `.bhgroup` file and password from your group owner. Changes: see CHANGELOG.md.
+          fail_on_unmatched_files: false
           files: |
             BlockHost-Windows.exe
             BlockHost-macOS-Apple-Silicon.zip

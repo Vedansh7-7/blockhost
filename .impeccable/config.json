@@ -1,0 +1,32 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "pixel",
+        "createdAt": "2026-12-03T17:44:36.168Z",
+        "reason": "Claude triage: @font-face alias of Press Start 2P, which DESIGN.md documents (style.css line 1)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "term",
+        "createdAt": "2026-12-03T17:44:36.254Z",
+        "reason": "Claude triage: @font-face alias of VT323, which DESIGN.md documents (style.css line 2)"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#2a63b8",
+        "createdAt": "2026-12-03T17:44:36.367Z",
+        "reason": "Claude triage: Windows UAC title-bar blue inside the walkthrough's real-screen recreation; DESIGN.md allows OS styling inside the bezel"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "#9aa0aa",
+        "createdAt": "2026-12-03T17:44:36.476Z",
+        "reason": "Claude triage: Windows dialog button border inside the walkthrough's real-screen recreation; DESIGN.md allows OS styling inside the bezel"
+      }
+    ]
+  }
+}

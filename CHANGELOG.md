@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 (2026-12-03)
+- **Several groups on one laptop**: the group name in the top bar is now a switcher. Join or create
+  more groups (say, one world per friend group) and switch between them whenever you're not hosting.
+  Each group keeps its own login, local world and unfinished-session marker, so worlds never mix.
+  Your existing group is adopted in place; its world isn't moved or re-downloaded.
+- **Leave group** now removes only the current group.
+- Releases are Windows-only for now; Mac builds are paused and will return later.
+
 ## 0.6.0 (2026-12-01)
 - **HOST ON INTERNET**: a second way to host, through Tailscale, next to START HOSTING (same Wi-Fi).
   Friends see the Tailscale address first while you host this way.

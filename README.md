@@ -51,6 +51,7 @@ Copying the world folder around by hand works until two people play different co
 - 🗂️ Only 2 saves kept (current + previous), so Drive storage doesn't fill up, and a one-click restore of the previous save
 - 🌍 WORLD screen: seed and world type for new worlds, difficulty, game mode, PvP, keep inventory, whitelist and more, shared by the whole group
 - 🗣️ Optional add-ons stored inside the world (friends install nothing), e.g. **Talking villagers**
+- 👥 Several groups on one laptop: one world per friend group, switched from the top bar
 - ↩️ RESUME an unfinished session, and an automatic backup of any world this laptop never saved
 - 🧱 Downloads the official server `.jar` from Mojang and checks its hash
 - ☕ Offers to install Java if it's missing

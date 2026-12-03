@@ -26,7 +26,7 @@ def resource(*parts):
 class Api:
     def __init__(self):
         self._window = None
-        self._group = config.cached_group()
+        self._group = config.active_group()          # also selects that group's local folders
         self._session = None
         self.allow_close = False
         if self._group:
@@ -53,6 +53,7 @@ class Api:
     # ---------- boot / setup ----------
     def boot(self):
         return {"has_group": bool(self._group), "group_name": (self._group or {}).get("group_name"),
+                "groups": config.list_groups(),
                 "settings": config.load_settings(), "version": VERSION,
                 "platform": "mac" if system.IS_MAC else "windows"}
 
@@ -110,7 +111,12 @@ class Api:
         r = self._window.create_file_dialog(webview.OPEN_DIALOG, file_types=("BlockHost group (*.bhgroup)", "All files (*.*)"))
         return r[0] if r else None
 
+    def _hosting(self):
+        return bool(self._session and self._session.phase != "idle")
+
     def join_group(self, path, password):
+        if self._hosting():
+            return {"ok": False, "error": "Stop hosting before joining another group."}
         try:
             with open(path, "rb") as f:
                 group = crypto.open_group(f.read(), password)
@@ -123,6 +129,8 @@ class Api:
         return {"ok": True}
 
     def create_group(self, client_id, client_secret, group_name, password, version, online_mode=True):
+        if self._hosting():
+            return {"ok": False, "error": "Stop hosting before creating another group."}
         if len(password) < 8:
             return {"ok": False, "error": "Use a password of at least 8 characters."}
         try:
@@ -150,15 +158,30 @@ class Api:
         return {"ok": True, "path": path}
 
     def _set_group(self, group):
-        config.cache_group(group)
+        config.add_group(group)                       # adds it to this laptop and makes it active
         self._group = group
         self._session = Session(group, self.emit)
 
+    def list_groups(self):
+        return config.list_groups()
+
+    def switch_group(self, gid):
+        if self._hosting():
+            return {"ok": False, "error": "Stop hosting before switching groups."}
+        try:
+            group = config.switch_group(gid)
+        except ValueError as e:
+            return {"ok": False, "error": str(e)}
+        if not group:
+            return {"ok": False, "error": "This laptop has lost that group's login. Join it again with its group file."}
+        self._group, self._session = group, Session(group, self.emit)
+        return {"ok": True}
+
     def leave_group(self):
-        if self._session and self._session.phase != "idle":
+        if self._hosting():
             return {"ok": False, "error": "Stop the server first."}
-        config.forget_group()
-        self._group, self._session = None, None
+        self._group = config.remove_active_group()
+        self._session = Session(self._group, self.emit) if self._group else None
         return {"ok": True}
 
     # ---------- hosting ----------

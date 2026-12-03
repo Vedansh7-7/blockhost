@@ -286,6 +286,43 @@ check("tailscale: needs login -> not signed in, no address", not mcserver.tailsc
 mcserver.subprocess.run, mcserver.tailscale_exe = _sub_run, _ts_exe
 check("walkthrough_seen defaults to False", config.load_settings()["walkthrough_seen"] is False)
 
+# ======================= several groups on one laptop =======================
+config.use_dir(config.HOME)
+gA = dict(group, group_name="Old Friends", state_id="state-A")
+gB = dict(group, group_name="New Friends", state_id="state-B")
+config.cache_group(gA)                                     # a laptop set up before v0.7
+os.makedirs(os.path.join(config.HOME, "server", "world"), exist_ok=True)
+check("migration: existing group adopted in place, not moved",
+      config.active_group()["group_name"] == "Old Friends" and config.SERVER_DIR == os.path.join(config.HOME, "server")
+      and [g["name"] for g in config.list_groups()] == ["Old Friends"])
+config.add_group(gB)
+check("second group gets its own folder and becomes active",
+      config.active_group()["group_name"] == "New Friends"
+      and config.SERVER_DIR == os.path.join(config.GROUPS_DIR, config.group_id(gB), "server")
+      and len(config.list_groups()) == 2)
+config.save_session({"nonce": "b", "gen": 1, "dirty": True, "group": "state-B"})
+config.switch_group(config.group_id(gA))
+check("switching back restores the first group's folder and marker",
+      config.active_group()["group_name"] == "Old Friends" and config.load_session() is None
+      and os.path.isdir(os.path.join(config.HOME, "server", "world")))
+config.switch_group(config.group_id(gB))
+check("each group keeps its own unfinished-session marker", (config.load_session() or {}).get("nonce") == "b")
+config.add_group(gB)
+check("re-joining a group doesn't duplicate it", len(config.list_groups()) == 2)
+left = config.remove_active_group()
+check("leaving a group keeps the other one", left and left["group_name"] == "Old Friends"
+      and [g["name"] for g in config.list_groups()] == ["Old Friends"])
+config.remove_active_group()
+check("leaving the last group leaves none", config.active_group() is None and config.list_groups() == [])
+for f in (config.REGISTRY,):
+    try:
+        os.remove(f)
+    except OSError:
+        pass
+shutil.rmtree(os.path.join(config.HOME, "server"), ignore_errors=True)
+shutil.rmtree(config.GROUPS_DIR, ignore_errors=True)
+config.use_dir(config.HOME)
+
 # ======================= updater =======================
 from core import updater  # noqa: E402
 check("version compare handles multi-digit", updater._tuple("0.10.0") > updater._tuple("0.9.9"))

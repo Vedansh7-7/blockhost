@@ -112,6 +112,8 @@ function render(s) {
   show("btnRetry", phase === "saving");
   show("cmdForm", phase === "running");
   $("btnSettings").disabled = phase !== "idle";
+  $("groupBtn").disabled = phase !== "idle";
+  $("groupBtn").title = phase === "idle" ? "Switch group" : "Stop hosting to switch groups";
   if (s.new_world && phase === "idle" && s.state !== "running") {
     $("stateSub").textContent += ` NEW WORLD queued (seed: ${s.new_world.seed || "random"}).`;
   }
@@ -185,6 +187,55 @@ function showSetup(which) {
   for (const id of ["setupPick", "setupJoin", "setupCreate"]) $(id).hidden = id !== which;
 }
 document.querySelectorAll("[data-back]").forEach((b) => (b.onclick = () => showSetup("setupPick")));
+
+/* ---------------- group switcher ---------------- */
+let groups = [];
+function addGroupScreen(which) {
+  closeGroupMenu();
+  $("pickTitle").textContent = "ADD A GROUP";
+  $("pickText").textContent = "Join another group's file, or create a new group. Switch between groups from the top bar.";
+  $("pickBackRow").hidden = false;
+  $("main").hidden = true; $("setup").hidden = false; showSetup(which || "setupPick");
+}
+$("pickBack").onclick = () => { $("setup").hidden = true; $("main").hidden = false; };
+function renderGroupMenu() {
+  const m = $("groupMenu"); m.innerHTML = "";
+  for (const g of groups) {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "menuitemradio"); b.setAttribute("aria-checked", String(g.active));
+    b.innerHTML = `<span class="mark" aria-hidden="true"></span><span></span>`;
+    b.lastChild.textContent = g.name;
+    b.onclick = async () => {
+      if (g.active) return closeGroupMenu();
+      const r = await api().switch_group(g.id);
+      if (r.ok) location.reload(); else { closeGroupMenu(); line(r.error, "error"); }
+    };
+    m.appendChild(b);
+  }
+  const sep = document.createElement("div"); sep.className = "sep"; sep.setAttribute("role", "separator"); m.appendChild(sep);
+  for (const [label, which] of [["Join another group...", "setupJoin"], ["Create a new group...", "setupCreate"]]) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "add"; b.setAttribute("role", "menuitem"); b.textContent = label;
+    b.onclick = () => addGroupScreen(which);
+    m.appendChild(b);
+  }
+}
+function openGroupMenu() {
+  renderGroupMenu();
+  $("groupMenu").hidden = false; $("groupBtn").setAttribute("aria-expanded", "true");
+  $("groupMenu").querySelector("button").focus();
+}
+function closeGroupMenu() {
+  $("groupMenu").hidden = true; $("groupBtn").setAttribute("aria-expanded", "false");
+}
+$("groupBtn").onclick = () => ($("groupMenu").hidden ? openGroupMenu() : closeGroupMenu());
+$("groupMenu").addEventListener("keydown", (e) => {
+  const items = [...$("groupMenu").querySelectorAll("button")], k = items.indexOf(document.activeElement);
+  if (e.key === "ArrowDown") { e.preventDefault(); items[(k + 1) % items.length].focus(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); items[(k - 1 + items.length) % items.length].focus(); }
+  else if (e.key === "Escape") { e.preventDefault(); closeGroupMenu(); $("groupBtn").focus(); }
+});
+document.addEventListener("click", (e) => { if (!e.target.closest(".group-switch")) closeGroupMenu(); });
 $("goJoin").onclick = () => showSetup("setupJoin");
 $("goCreate").onclick = () => showSetup("setupCreate");
 $("joinBrowse").onclick = async () => { const p = await api().pick_group_file(); if (p) $("joinPath").value = p; };
@@ -387,7 +438,9 @@ async function boot() {
   platform = b.platform || "windows";
   walkthroughSeen = !!(b.settings && b.settings.walkthrough_seen);
   if (!b.has_group) { $("setup").hidden = false; showSetup("setupPick"); api().check_update(); return; }
+  groups = b.groups || [];
   $("groupName").textContent = "/ " + b.group_name;
+  $("groupBtn").hidden = false;
   $("main").hidden = false; $("btnSettings").hidden = false; $("btnWorld").hidden = false;
   line(`BlockHost ${appVersion} ready. Checking who is hosting...`, "info");
   render(); poll();

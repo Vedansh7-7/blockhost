@@ -38,7 +38,7 @@
 }
 .wt-copy h2:focus { outline: none; }
 .wt-copy p { font-size: clamp(22px, 1.75vw, 28px); line-height: 1.15; margin: 0 0 10px; color: var(--ink); }
-.wt-copy .wt-note { font-size: clamp(20px, 1.5vw, 23px); color: #e9dfc7; }
+.wt-copy .wt-note { font-size: clamp(20px, 1.5vw, 23px); color: var(--ink); }
 .wt-copy b { color: var(--gold-400); font-weight: normal; }
 
 .wt-action { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -74,7 +74,7 @@
   background: var(--stone-800); border: var(--px) solid #000; padding: 8px;
   box-shadow: inset var(--px) var(--px) 0 var(--stone-500);
 }
-.wt-cap { font-size: 19px; color: #e9dfc7; margin-top: 4px; text-align: center; }
+.wt-cap { font-size: 20px; color: var(--ink); margin-top: 4px; text-align: center; }
 .scr { position: relative; background: #eef0f3; color: #1c1d22; font: 15px/1.3 "Segoe UI", system-ui, sans-serif; min-height: 200px; overflow: hidden; }
 .scr-bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #d9dce1; border-bottom: 1px solid #b9bdc4; font-size: 13px; color: #4a4d55; }
 .scr-url { flex: 1; background: #fff; border: 1px solid #b9bdc4; padding: 3px 8px; border-radius: 3px; }
@@ -128,9 +128,9 @@
 .wt-dots i { width: 14px; height: 14px; border: 3px solid #000; background: var(--stone-500); }
 .wt-dots i.done { background: var(--grass-500); }
 .wt-dots i.on { background: var(--gold-400); }
-.wt-count { font-size: 20px; color: #d8cdb4; }
+.wt-count { font-size: 20px; color: var(--ink); }
 .wt-skip {
-  font: 20px "Term", monospace; color: #d8cdb4; background: none; border: 0; padding: 6px 10px;
+  font: 20px "Term", monospace; color: var(--ink); background: none; border: 0; padding: 6px 10px;
   min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px;
 }
 .wt-skip:hover { color: var(--ink); }

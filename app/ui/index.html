@@ -10,7 +10,12 @@
 <header class="topbar">
   <canvas id="logoCube" width="16" height="16" aria-hidden="true"></canvas>
   <h1>BLOCKHOST</h1>
-  <span id="groupName" class="group-tag"></span>
+  <div class="group-switch">
+    <button class="group-btn" id="groupBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="groupMenu" hidden>
+      <span id="groupName"></span><svg viewBox="0 0 8 5" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="0" y="0" width="8" height="1" fill="currentColor"/><rect x="1" y="1" width="6" height="1" fill="currentColor"/><rect x="2" y="2" width="4" height="1" fill="currentColor"/><rect x="3" y="3" width="2" height="1" fill="currentColor"/></svg>
+    </button>
+    <div class="group-menu slab" id="groupMenu" role="menu" aria-label="Your groups" hidden></div>
+  </div>
   <div class="spacer"></div>
   <button class="btn btn-icon" id="btnWorld" title="World settings" hidden>WORLD</button>
   <button class="btn btn-icon" id="btnSettings" title="Settings" hidden>SETTINGS</button>
@@ -26,14 +31,15 @@
 <!-- ================= SETUP ================= -->
 <main id="setup" class="screen" hidden>
   <section class="slab setup-pick" id="setupPick">
-    <h2>WELCOME</h2>
-    <p>This laptop isn't part of a server group yet.</p>
+    <h2 id="pickTitle">WELCOME</h2>
+    <p id="pickText">This laptop isn't part of a server group yet.</p>
     <div class="row">
       <button class="btn btn-green big" id="goJoin">JOIN GROUP</button>
       <button class="btn big" id="goCreate">CREATE GROUP</button>
     </div>
     <p class="hint">Friends: choose <b>Join</b> and pick the <code>.bhgroup</code> file you were sent.<br>
       Owner: choose <b>Create</b> once, to set up Google Drive storage.</p>
+    <div class="row" id="pickBackRow" hidden><button class="btn" id="pickBack" type="button">BACK</button></div>
   </section>
 
   <section class="slab" id="setupJoin" hidden>
